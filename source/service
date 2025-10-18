@@ -1,0 +1,26 @@
+[Unit]
+Description=Network namespace %i
+BindsTo=netns@%i.service
+Before=network.target network-online.target
+JoinsNamespaceOf=netns@%i.service
+ConditionPathExists=/etc/netns/%i
+
+[Install]
+WantedBy=network-online.target
+WantedBy=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/netns/%i
+
+ExecStart=/usr/sbin/ip netns add %i
+ExecStart=/usr/sbin/ip link add veth-%i type veth peer name eth0 netns %i
+ExecStart=/usr/sbin/ip link set veth-%i up
+ExecStart=/usr/sbin/ip netns exec %i /usr/sbin/ip link set lo up
+ExecStart=/usr/sbin/ip netns exec %i /usr/sbin/ip link set eth0 up
+ExecStart=/usr/sbin/ip address add ${LOCAL}/${MASK} dev veth-%i
+ExecStart=/usr/sbin/ip netns exec %i /usr/sbin/ip address add ${REMOTE}/${MASK} dev eth0
+ExecStart=/usr/sbin/ip netns exec %i /usr/sbin/ip route add default via ${LOCAL}
+
+ExecStopPost=/usr/sbin/ip netns delete %i

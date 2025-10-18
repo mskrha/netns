@@ -1,0 +1,16 @@
+stages:
+  - package
+
+amd64:
+ stage: package
+ tags:
+  - debian
+ only:
+  - tags
+ script:
+  - export VERSION=${CI_BUILD_TAG}
+  - export PKG=netns_${VERSION}_all.deb
+  - cd source
+  - make deb
+  - /usr/sbin/reprepro-uploader ${PKG} stable
+  - rm -fv ${PKG}

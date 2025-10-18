@@ -1,0 +1,12 @@
+Run "systemctl edit SERVICE" and insert this snippet to put that SERVICE to the network namespace NNN.
+
+Replace NNN with desired network namespace name.
+
+# ======================================================================
+[Unit]
+Requires=netns@NNN.service
+After=netns@NNN.service
+
+[Service]
+NetworkNamespacePath=/run/netns/NNN
+# ======================================================================
